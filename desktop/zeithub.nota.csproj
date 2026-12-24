@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <AssemblyName>zeithub.nota</AssemblyName>
+    <RootNamespace>Nota</RootNamespace>
+    <Version>0.5.0</Version>
+    <Company>zeithub.team</Company>
+    <Nullable>annotations</Nullable>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+    <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <Content Remove="web/**" />
+    <None Include="web/**" LinkBase="web" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- просмотр и правка общие с сайтом: берём их из server/wwwroot, кроме страниц самого сайта -->
+    <None Include="../server/wwwroot/**" Exclude="../server/wwwroot/index.html;../server/wwwroot/common.js;../server/wwwroot/home.js;../server/wwwroot/open.html;../server/wwwroot/open.js;../server/wwwroot/server.css;../server/wwwroot/viewer.css;../server/wwwroot/viewer.js" LinkBase="web" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

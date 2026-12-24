@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Nota.MainWindow"
+        Title="zeithub.nota" Icon="/Assets/icon.ico" Width="1280" Height="840" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterScreen" Background="#FF0A0C0B" WindowDecorations="Full"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="0">
+  <Grid>
+    <NativeWebView Name="Web" IsVisible="False" />
+    <StackPanel Name="Splash" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14">
+      <Image Source="/Assets/icon.png" Width="76" Height="76" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      <TextBlock Text="zeithub.nota" FontSize="22" FontWeight="DemiBold" Foreground="#FFE8EAF0" HorizontalAlignment="Center" />
+      <ProgressBar Name="SplashBar" IsIndeterminate="True" Width="180" Height="3" Foreground="#FF00F5A0" Background="#FF161A19" />
+      <TextBlock Name="Error" IsVisible="False" Foreground="#FFFF5C7A" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="520" />
+    </StackPanel>
+  </Grid>
+</Window>

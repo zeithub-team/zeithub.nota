@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="icon.svg">
+<title>zeithub.nota</title>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="view.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="disk.css">
+</head>
+<body>
+<header id="head">
+  <button id="logo" title="На главную"></button>
+  <span class="slash">/</span>
+  <span id="crumb"></span>
+  <div id="tabs"></div>
+  <span class="grow" data-drag></span>
+  <button class="win" data-win="min" title="Свернуть"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+  <button class="win" data-win="max" title="Развернуть"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+  <button class="win close" data-win="close" title="Закрыть"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+</header>
+<div id="body">
+  <aside id="side">
+    <div class="side-top">
+      <button id="side-open" class="primary" title="Открыть (Ctrl+O)"></button>
+      <button id="side-home" class="square" title="На главную"></button>
+      <button id="side-files" class="square" title="Файлы (Ctrl+E)"></button>
+      <button id="side-cloud" class="square" title="Облако"></button>
+    </div>
+    <label class="search"><input id="filter" placeholder="Найти файл" aria-label="Найти файл"></label>
+    <div id="files"></div>
+  </aside>
+  <main id="view">
+    <section id="home"></section>
+    <section id="fm" hidden></section>
+    <section id="cloud" hidden><form id="enter" class="d-form" hidden></form><div id="disk" class="d-root" hidden></div></section>
+    <form id="find" hidden>
+      <input id="find-text" placeholder="Найти в документе" aria-label="Найти в документе">
+      <span id="find-count"></span>
+      <button type="button" id="find-prev" title="Назад (Shift+Enter)"></button>
+      <button id="find-next" title="Дальше (Enter)"></button>
+      <button type="button" id="find-close" title="Закрыть (Esc)"></button>
+    </form>
+  </main>
+  <nav id="rail"></nav>
+</div>
+<div id="look" hidden></div>
+<div id="menu" hidden></div>
+<dialog id="ask"></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden>Отпустите, чтобы открыть</div>
+<script src="vendor/purify.min.js"></script>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script src="formats.js"></script>
+<script src="xlsx-read.js"></script>
+<script src="sheets.js"></script>
+<script src="files.js"></script>
+<script src="app.js"></script>
+<script src="edit.js"></script>
+<script src="disk.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>

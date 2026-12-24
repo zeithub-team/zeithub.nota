@@ -1,5 +1,12 @@
 // Облако: один экран для сайта, телефона и программы на компьютере.
 // host: { root, native, site, net(path, method, body), file(node), open(node), made(node), download(node), share({title, url}), link(url), send(node), signedOut(), signOut() }
+/** Текст ошибки для человека. Если сломалась сама программа, добавляет место поломки: по снимку экрана его сразу видно. */
+function problem(e) {
+  if (!(e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError)) return e.message || "Не получилось выполнить действие.";
+  console.error(e);
+  const where = [...(e.stack ?? "").matchAll(/([\w.-]+\.js)[^\s:]*:(\d+:\d+)/g)].slice(0, 4).map((m) => m[1] + ":" + m[2]).join(" ← ");
+  return "Сбой в программе: " + e.message + (where && ". Место: " + where);
+}
 const createDisk = (host) => {
   const { root, net } = host;
   const TABS = [["recent", "Недавние", "clock"], ["my", "Мои", "folder"], ["shared", "Общие", "users"], ["disks", "Диски", "cloud"], ["links", "Ссылки", "link"], ["trash", "Корзина", "trash-2"]];
@@ -20,8 +27,7 @@ const createDisk = (host) => {
   };
   function oops(e) {
     if (e.status === 401) return host.signedOut();
-    if (!e.status) console.error(e);
-    say(e.message || "Не получилось выполнить действие.", true);
+    say(problem(e), true);
   }
 
   // ---- данные ----
@@ -367,7 +373,7 @@ const createDisk = (host) => {
     }
     return [
       ...far.list.map((m) => farRow(tile("cloud"), CLOUDS[m.kind] + " · " + m.name, m.error || (m.reads ? "Открыть файлы" : "Нажмите, чтобы разрешить просмотр файлов"), () => openDisk(m), () => farMenu(m))),
-      ...Object.keys(CLOUDS).map((k) => { const r = farRow(tile("plus"), "Подключить " + CLOUDS[k], far.ready.includes(k) ? "Откроется страница входа" : "Сначала нужны ключи на сервере", () => connect(k)); r.firstChild.disabled = !far.ready.includes(k); return r; }),
+      ...Object.keys(CLOUDS).map((k) => { const r = farRow(tile("plus"), "Подключить " + CLOUDS[k], far.ready?.includes(k) ? "Откроется страница входа" : "Сначала нужны ключи на сервере", () => connect(k)); r.firstChild.disabled = !far.ready?.includes(k); return r; }),
       el("p", "d-hint", "Копии ваших файлов сами складываются в папку zeithub.nota на подключённом диске."),
     ];
   }
@@ -478,7 +484,7 @@ function popups() {
     bar.classList.toggle("bad", !!bad);
     bar.hidden = false;
     clearTimeout(say.timer);
-    if (!stay) say.timer = setTimeout(() => { bar.hidden = true; }, bad ? 6000 : 2600);
+    if (!stay) say.timer = setTimeout(() => { bar.hidden = true; }, bad ? text.length > 90 ? 20000 : 6000 : 2600);
   }
   return { dlg, sheet, shut, ask, say, hush() { bar.hidden = true; }, button, line };
 }
@@ -508,7 +514,7 @@ async function notesPanel({ sheet, say, list, add, remove, quote, ask, closed })
     if (!t.value.trim()) return;
     ok.disabled = true;
     try { draw(await add({ text: t.value, quote: quote ?? "" })); t.value = ""; q.remove(); quote = ""; closed?.(); }
-    catch (x) { say(x.message, true); }
+    catch (x) { say(problem(x), true); }
     ok.disabled = false;
   };
   sheet("Комментарии", box, f);

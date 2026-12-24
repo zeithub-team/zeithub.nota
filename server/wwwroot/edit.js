@@ -109,7 +109,7 @@ const editor = (() => {
       if (r?.name) j.name = r.name;
       box.querySelector(".e-warn")?.remove();
       j.say?.(r?.text ?? "Сохранено", !!r?.text);
-    } catch (e) { j.dirty = true; if (!e.status) console.error(e); j.say?.(e.userText ?? (e.message || "Не удалось сохранить. Правки остались на экране."), true); }
+    } catch (e) { j.dirty = true; j.say?.(e.userText ?? (e.message ? problem(e) : "Не удалось сохранить. Правки остались на экране."), true); }
     finally { j.busy = false; draw(); }
   }
   let sure = 0;
