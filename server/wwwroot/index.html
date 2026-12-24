@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0C0B">
+<link rel="icon" href="/icon.svg">
+<title>zeithub.nota</title>
+<link rel="stylesheet" href="/themes.css">
+<link rel="stylesheet" href="/server.css">
+<link rel="stylesheet" href="/view.css">
+<link rel="stylesheet" href="/viewer.css">
+<link rel="stylesheet" href="/disk.css">
+</head>
+<body>
+<main class="gate" id="gate" hidden>
+  <form id="login">
+    <img src="/icon.svg" alt="" width="72" height="72">
+    <h1>zeithub<b>.nota</b></h1>
+    <p>Документы на всех ваших устройствах</p>
+    <input id="email" type="email" autocomplete="username" aria-label="Почта" placeholder="Почта" required>
+    <input id="password" type="password" autocomplete="current-password" aria-label="Пароль" placeholder="Пароль" required>
+    <button class="primary">Войти</button>
+    <p class="err" role="alert"></p>
+  </form>
+</main>
+<div id="desk" hidden>
+  <header><span class="brand"><img src="/icon.svg" alt="" width="28" height="28"><span>zeithub<b>.nota</b></span></span><span class="grow"></span><button id="who" aria-label="Аккаунт и настройки"></button></header>
+  <div id="disk" class="d-root"></div>
+</div>
+<div id="viewer" hidden>
+  <header id="bar">
+    <button id="back" class="ib" aria-label="Назад"></button>
+    <div id="title"></div>
+    <button id="act" class="ib"></button>
+  </header>
+  <form id="find" hidden>
+    <input id="q" placeholder="Найти в файле" aria-label="Найти в файле" enterkeyhint="search" autocomplete="off"><span id="hits" role="status"></span>
+    <button type="button" id="prev" class="ib" aria-label="Предыдущее"></button><button id="next" class="ib" aria-label="Следующее"></button><button type="button" id="endfind" class="ib" aria-label="Закрыть поиск"></button>
+  </form>
+  <div id="stage"></div>
+  <button id="counter" hidden aria-label="Выбрать страницу"></button>
+  <nav id="tools" aria-label="Инструменты" hidden></nav>
+</div>
+<dialog id="panel"></dialog>
+<div id="drop" hidden>Отпустите, чтобы загрузить</div>
+<script src="/vendor/purify.min.js"></script>
+<script src="/vendor/mammoth.browser.min.js"></script>
+<script src="/common.js"></script>
+<script src="/formats.js"></script>
+<script src="/xlsx-read.js"></script>
+<script src="/sheets.js"></script>
+<script src="/edit.js"></script>
+<script src="/viewer.js"></script>
+<script src="/disk.js"></script>
+<script src="/home.js"></script>
+</body>
+</html>

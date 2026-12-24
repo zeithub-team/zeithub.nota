@@ -1,0 +1,38 @@
+# docker compose up -d --build
+name: nota
+
+services:
+  nota:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      NOTA_URL: https://${NOTA_DOMAIN:?Впишите свой адрес в .env}
+      NOTA_QUOTA_GB: ${NOTA_QUOTA_GB:-8}
+      NOTA_IP_HEADER: X-Forwarded-For
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+      R2_KEY_ID: ${R2_KEY_ID:-}
+      R2_SECRET: ${R2_SECRET:-}
+      NOTA_GOOGLE_ID: ${NOTA_GOOGLE_ID:-}
+      NOTA_GOOGLE_SECRET: ${NOTA_GOOGLE_SECRET:-}
+      NOTA_YANDEX_ID: ${NOTA_YANDEX_ID:-}
+      NOTA_YANDEX_SECRET: ${NOTA_YANDEX_SECRET:-}
+    volumes: [data:/data]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+  # выпускает и продлевает сертификат HTTPS
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${NOTA_DOMAIN} --to nota:8080
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+    depends_on: [nota]
+
+volumes:
+  data:
+  caddy:

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0C0B">
+<link rel="icon" href="/icon.svg">
+<title>Файл · zeithub.nota</title>
+<link rel="stylesheet" href="/themes.css">
+<link rel="stylesheet" href="/server.css">
+<link rel="stylesheet" href="/view.css">
+<link rel="stylesheet" href="/viewer.css">
+<link rel="stylesheet" href="/disk.css">
+</head>
+<body class="open">
+<main class="gate" id="gate">
+  <form id="ask">
+    <img src="/icon.svg" alt="" width="72" height="72">
+    <h1>Вам отправили файл</h1>
+    <p id="about">Проверяю ссылку…</p>
+    <input id="password" type="password" autocomplete="off" aria-label="Пароль" placeholder="Пароль" hidden>
+    <button id="go" class="primary" hidden>Открыть</button>
+    <p class="err" role="alert"></p>
+  </form>
+</main>
+<div id="viewer" hidden>
+  <header id="bar">
+    <button id="back" class="ib" aria-label="Назад"></button>
+    <div id="title"></div>
+    <button id="act" class="ib"></button>
+  </header>
+  <form id="find" hidden>
+    <input id="q" placeholder="Найти в файле" aria-label="Найти в файле" enterkeyhint="search" autocomplete="off"><span id="hits" role="status"></span>
+    <button type="button" id="prev" class="ib" aria-label="Предыдущее"></button><button id="next" class="ib" aria-label="Следующее"></button><button type="button" id="endfind" class="ib" aria-label="Закрыть поиск"></button>
+  </form>
+  <div id="stage"></div>
+  <button id="counter" hidden aria-label="Выбрать страницу"></button>
+  <nav id="tools" aria-label="Инструменты" hidden></nav>
+</div>
+<dialog id="panel"></dialog>
+<script src="/vendor/purify.min.js"></script>
+<script src="/vendor/mammoth.browser.min.js"></script>
+<script src="/common.js"></script>
+<script src="/formats.js"></script>
+<script src="/xlsx-read.js"></script>
+<script src="/sheets.js"></script>
+<script src="/edit.js"></script>
+<script src="/viewer.js"></script>
+<script src="/disk.js"></script>
+<script src="/open.js"></script>
+</body>
+</html>

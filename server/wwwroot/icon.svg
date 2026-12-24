@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F5A0"/><stop offset="1" stop-color="#2EC5FF"/></linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2422"/><stop offset="1" stop-color="#0A0C0B"/></linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#t)"/>
+  <!-- нота, у которой вместо флажка лист с загнутым углом -->
+  <path fill="url(#g)" d="M196 128a24 24 0 0 1 24-24H322L396 178V286a24 24 0 0 1-24 24H236V352A68 54 0 1 1 196 303Z"/>
+  <path fill="#0A0C0B" fill-opacity=".45" d="M322 104V158a20 20 0 0 0 20 20H396Z"/>
+  <path stroke="#0A0C0B" stroke-width="20" stroke-linecap="round" d="M248 214H346M248 260H312"/>
+</svg>

@@ -1,0 +1,6 @@
+Liberation Sans: SIL Open Font License 1.1, https://github.com/liberationfonts
+word.js: @eigenpal/docx-editor-react 1.9.0, Apache License 2.0
+pdf-lib, @pdf-lib/fontkit: MIT
+
+DejaVu Sans (Signs-Regular.ttf, Signs-Bold.ttf, часть знаков): Bitstream Vera / DejaVu, свободная лицензия, https://dejavu-fonts.github.io/License.html
+Inter (Money-Regular.ttf, Money-Bold.ttf, знаки валют): SIL Open Font License 1.1, https://github.com/rsms/inter
