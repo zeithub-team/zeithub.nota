@@ -5,7 +5,7 @@ const createDisk = (host) => {
   const TABS = [["recent", "Недавние", "clock"], ["my", "Мои", "folder"], ["shared", "Общие", "users"], ["disks", "Диски", "cloud"], ["links", "Ссылки", "link"], ["trash", "Корзина", "trash-2"]];
   const MAX = 90 * 1024 * 1024;
   let items = new Map(), links = [], tab = "recent", folder = "", query = "", tag = "", room = { used: 0, quota: 1 }, me = null, live = false, loaded = false;
-  let far = null, way = [], inside = null; // подключённые диски, путь внутри одного из них и содержимое папки
+  let far = null, farAt = 0, way = [], inside = null; // подключённые диски, путь внутри одного из них и содержимое папки
 
   const when = (t) => {
     const d = new Date(t), now = new Date(), days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
@@ -31,7 +31,8 @@ const createDisk = (host) => {
       const d = await net("/disk" + (tag ? "?tag=" + tag : ""));
       if (d) { tag = d.tag; items = new Map(d.items.map((n) => [n.id, n])); room = d; }
       if (tab === "links") links = await net("/links");
-      if (tab === "disks") far = await net("/mirrors");
+      // диски видны и в списке слева, поэтому нужны не только на своей вкладке; их сбой остальному не мешает
+      if (tab === "disks" || Date.now() - farAt > 30000) try { far = await net("/mirrors"); farAt = Date.now(); } catch (e) { if (e.status === 401 || tab === "disks") throw e; }
       live = loaded = true;
     } catch (e) {
       if (e.status === 401) return host.signedOut();
@@ -78,7 +79,8 @@ const createDisk = (host) => {
 
   function draw() {
     if (!me || !root.firstChild) return;
-    for (const b of at("tabs").children) { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"); }
+    drawDisks();
+    for (const b of at("tabs").querySelectorAll("[data-tab]")) { const on = b.dataset.tab === tab && !(tab === "disks" && way.length && at("tabs").querySelector(".d-disk.on")); b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); }
     at("find").hidden = tab === "links" || tab === "disks" && !way.length;
     const path = at("path"), steps = tab === "disks" ? way.map((p, i) => [p.name, () => step(i + 1)]) : folder ? crumbs().map((n) => [n.name, () => enter(n.id)]) : [];
     path.hidden = !steps.length;
@@ -90,6 +92,31 @@ const createDisk = (host) => {
     at("list").replaceChildren(...rows);
     at("room").replaceChildren(el("span", "", `Занято ${bytesText(room.used)} из ${bytesText(room.quota)}`), el("i"));
     at("room").lastChild.style.setProperty("--part", Math.min(100, room.used / room.quota * 100) + "%");
+  }
+  /** Подключённые диски под строкой «Диски»: открываются одним нажатием. */
+  function drawDisks() {
+    const list = far?.list ?? [], key = JSON.stringify(list.map((m) => [m.id, m.kind, m.name, m.error, m.reads])), nav = at("tabs");
+    if (nav.dataset.disks !== key) {
+      nav.dataset.disks = key;
+      nav.querySelectorAll(".d-disk").forEach((b) => b.remove());
+      nav.querySelector('[data-tab="disks"]').after(...list.map((m) => {
+        const b = el("button", "d-disk" + (m.error ? " bad" : ""));
+        b.type = "button";
+        b.dataset.disk = m.id;
+        b.title = m.error || (m.reads ? m.name : m.name + ". Нажмите, чтобы разрешить просмотр файлов");
+        b.append(twoLines(CLOUDS[m.kind], m.name));
+        b.onclick = () => openDisk(m);
+        b.oncontextmenu = (e) => { e.preventDefault(); farMenu(m); };
+        return b;
+      }));
+    }
+    for (const b of nav.querySelectorAll(".d-disk")) { const on = tab === "disks" && way[0]?.disk === b.dataset.disk; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); }
+  }
+  function openDisk(m) {
+    if (!m.reads) return connect(m.kind);
+    tab = "disks";
+    folder = "";
+    step(0, { id: "", name: CLOUDS[m.kind], disk: m.id });
   }
   const note = (text) => { const n = el("div", "d-note"); n.append(icon("cloud-off", 17), el("span", "", text)); return n; };
   function badge(n) { if (!n.dir) return typeTile(n.name); const f = el("span", "d-folder"); f.append(icon("folder", 22)); return f; }
@@ -333,7 +360,7 @@ const createDisk = (host) => {
         () => f.dir ? step(way.length, f) : fetchFar(f)));
     }
     return [
-      ...far.list.map((m) => farRow(tile("cloud"), CLOUDS[m.kind] + " · " + m.name, m.error || (m.reads ? "Открыть файлы" : "Нажмите, чтобы разрешить просмотр файлов"), () => m.reads ? step(0, { id: "", name: CLOUDS[m.kind], disk: m.id }) : connect(m.kind), () => farMenu(m))),
+      ...far.list.map((m) => farRow(tile("cloud"), CLOUDS[m.kind] + " · " + m.name, m.error || (m.reads ? "Открыть файлы" : "Нажмите, чтобы разрешить просмотр файлов"), () => openDisk(m), () => farMenu(m))),
       ...Object.keys(CLOUDS).map((k) => { const r = farRow(tile("plus"), "Подключить " + CLOUDS[k], far.ready.includes(k) ? "Откроется страница входа" : "Сначала нужны ключи на сервере", () => connect(k)); r.firstChild.disabled = !far.ready.includes(k); return r; }),
       el("p", "d-hint", "Копии ваших файлов сами складываются в папку zeithub.nota на подключённом диске."),
     ];
@@ -390,7 +417,7 @@ const createDisk = (host) => {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && root.offsetParent) refresh(); });
   return {
     start(user) { me = user; tag = ""; items = new Map(); loaded = false; build(); draw(); refresh(); if (user.fresh) changePassword(true); },
-    stop() { me = null; tag = ""; items = new Map(); links = []; far = null; way = []; shut(); root.replaceChildren(); },
+    stop() { me = null; tag = ""; items = new Map(); links = []; far = null; farAt = 0; way = []; shut(); root.replaceChildren(); },
     back() { if (dlg.open) { shut(); return true; } if (query) { clearFind(); draw(); return true; } if (folder || way.length) { up(); return true; } return false; },
     refresh, upload, fresh, menu, account, shareLink, saver, notes, say, sheet, line, ask, node: (id) => items.get(id), get me() { return me; },
   };
