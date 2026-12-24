@@ -13,7 +13,7 @@ const createDisk = (host) => {
     return days <= 0 ? "сегодня, " + time : days === 1 ? "вчера, " + time : d.toLocaleDateString("ru", { day: "numeric", month: "short", ...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }) });
   };
 
-  const { dlg, sheet, shut, ask, say, button, line } = popups();
+  const { dlg, sheet, shut, ask, say, hush, button, line } = popups();
   const run = async (work, done) => {
     try { const r = await work(); if (done) say(done); await refresh(); return r; }
     catch (e) { oops(e); refresh(); }
@@ -25,7 +25,13 @@ const createDisk = (host) => {
   }
 
   // ---- данные ----
-  async function refresh() {
+  let busy = null, again = false;
+  /** Одновременно идёт только один запрос списка; просьбы, пришедшие за это время, выполнит ещё один после него. */
+  function refresh() {
+    if (busy) { again = true; return busy; }
+    return busy = (async () => { try { do { again = false; await load(); } while (again && live); } finally { busy = null; } })();
+  }
+  async function load() {
     if (!me) return;
     try {
       const d = await net("/disk" + (tag ? "?tag=" + tag : ""));
@@ -419,7 +425,7 @@ const createDisk = (host) => {
     start(user) { me = user; tag = ""; items = new Map(); loaded = false; build(); draw(); refresh(); if (user.fresh) changePassword(true); },
     stop() { me = null; tag = ""; items = new Map(); links = []; far = null; farAt = 0; way = []; shut(); root.replaceChildren(); },
     back() { if (dlg.open) { shut(); return true; } if (query) { clearFind(); draw(); return true; } if (folder || way.length) { up(); return true; } return false; },
-    refresh, upload, fresh, menu, account, shareLink, saver, notes, say, sheet, line, ask, node: (id) => items.get(id), get me() { return me; },
+    refresh, upload, fresh, menu, account, shareLink, saver, notes, say, hush, sheet, line, ask, node: (id) => items.get(id), get me() { return me; },
   };
 };
 
@@ -474,7 +480,7 @@ function popups() {
     clearTimeout(say.timer);
     if (!stay) say.timer = setTimeout(() => { bar.hidden = true; }, bad ? 6000 : 2600);
   }
-  return { dlg, sheet, shut, ask, say, button, line };
+  return { dlg, sheet, shut, ask, say, hush() { bar.hidden = true; }, button, line };
 }
 
 /** Комментарии к файлу: и для своих, и для получателя ссылки. */
